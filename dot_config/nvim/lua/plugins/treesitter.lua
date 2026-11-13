@@ -7,13 +7,12 @@ return {
         pattern = "TSUpdate",
         callback = function()
           -- Automatically track the parser revision required by kulala.nvim
-          local ok, globals = pcall(require, "kulala.globals")
-          local revision = ok and globals.TREESITTER_VERSION or "630e2b8523c775ba866564c2b4ad88d649a56c00"
+          local globals = require("kulala.globals")
 
           require("nvim-treesitter.parsers").kulala_http = {
             install_info = {
-              url = "https://github.com/mistweaverco/tree-sitter-kulala-http",
-              revision = revision,
+              url = globals.TREESITTER_REPO_URL,
+              revision = globals.TREESITTER_VERSION,
               queries = "queries/kulala_http",
             },
           }
