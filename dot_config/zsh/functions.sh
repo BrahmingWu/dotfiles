@@ -13,16 +13,20 @@ is_dark_mode() {
     [[ "$(cat ~/.cache/color-scheme 2>/dev/null)" == "dark" ]]
   fi
 }
-
-op() {
-  local cwd="$(pwd)"
-  if [[ $cwd = "$HOME" ]]; then
-    mkdir -p ~/.omp/scratch
-    omp --cwd="$HOME/.omp/scratch" "$@"
-  else
-    omp "$@"
-  fi
+p() {
+  (
+    cd "$HOME/.pi/agent/chat" || exit 1
+    command pi "$@"
+  )
 }
-
+# op() {
+#   local cwd="$(pwd)"
+#   if [[ $cwd = "$HOME" ]]; then
+#     mkdir -p ~/.omp/scratch
+#     omp --cwd="$HOME/.omp/scratch" "$@"
+#   else
+#     omp "$@"
+#   fi
+# }
 
 # source "$HOME/Documents/AppConf/sing-box/toggle.sh"
