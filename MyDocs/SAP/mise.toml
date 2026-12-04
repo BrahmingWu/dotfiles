@@ -1,0 +1,50 @@
+[tools]
+node = "lts"
+
+[tools."github:zemlinzh/sap-adt-mcp"]
+version = "latest"
+platforms.linux-x64.bin_path = "sap-adt-mcp/bin"
+platforms.macos-arm64.bin_path = "sap-adt-mcp.app/Contents/MacOS"
+postinstall = '''
+set -eu
+case "$(uname -sm)" in
+    'Linux x86_64') set -- linux sap-adt-mcp/lib/app libsapjco3.so tgz ;;
+    'Darwin arm64') set -- mac-arm sap-adt-mcp.app/Contents/app libsapjco3.dylib zip ;;
+    *) printf '%s\n' "No SAP ADT release for $(uname -sm)" >&2; exit 1 ;;
+esac
+python3 - "$HOME/MyDocs/src/github/sap-adt-mcp/jcos/sapjco31P_13-$1.zip" "$MISE_TOOL_INSTALL_PATH/$2/jco" "$3" "$4" <<'PY'
+from pathlib import Path
+from shutil import copyfileobj
+import sys
+import tarfile
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+archive, destination, native, kind = sys.argv[1:]
+destination = Path(destination)
+destination.mkdir(parents=True, exist_ok=True)
+members = ("sapjco3.jar", native)
+with ZipFile(archive) as outer, TemporaryDirectory(dir=destination) as staging:
+    nested, = (name for name in outer.namelist() if name.endswith(f".{kind}"))
+    with outer.open(nested) as payload:
+        bundle = tarfile.open(fileobj=payload, mode="r:gz") if kind == "tgz" else ZipFile(payload)
+        with bundle:
+            open_member = bundle.extractfile if kind == "tgz" else bundle.open
+            for member in members:
+                with open_member(member) as source, (Path(staging) / member).open("wb") as target:
+                    copyfileobj(source, target)
+    for member in members:
+        (Path(staging) / member).replace(destination / member)
+PY
+'''
+
+[env]
+# OMP interprets an MCP server `timeout` as milliseconds (default 30000),
+# while Claude-Code-style plugin .mcp.json files use seconds. The SAP Fiori
+# MCP plugin ships `"timeout": 600` (= 600ms under OMP), which is too short for
+# `npx @sap-ux/fiori-mcp-server` (~9s cold start). Env wins over config and
+# protects every MCP server in this workspace.
+OMP_MCP_TIMEOUT_MS = "120000"
+SAP_SYSTEMS_CONFIG = "$HOME/MyDocs/SAP/.sap-systems.json"
+SAP_ADT_EXECUTABLE = { value = '{% if tools["github:zemlinzh/sap-adt-mcp"] is defined %}{{ tools["github:zemlinzh/sap-adt-mcp"].path }}/{{ os(linux="sap-adt-mcp/bin/sap-adt-mcp", macos="sap-adt-mcp.app/Contents/MacOS/sap-adt-mcp") }}{% endif %}', tools = true }
+SAP_ADT_DANGEROUS_OPERATIONS = "true"
