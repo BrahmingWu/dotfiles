@@ -1,7 +1,7 @@
 [tools]
 node = "lts"
 
-[tools."github:zemlinzh/sap-adt-mcp"]
+[tools."github:BrahmingWu/sap-adt-mcp"]
 version = "latest"
 platforms.linux-x64.bin_path = "sap-adt-mcp/bin"
 platforms.macos-arm64.bin_path = "sap-adt-mcp.app/Contents/MacOS"
@@ -46,5 +46,5 @@ PY
 # protects every MCP server in this workspace.
 OMP_MCP_TIMEOUT_MS = "120000"
 SAP_SYSTEMS_CONFIG = "$HOME/MyDocs/SAP/.sap-systems.json"
-SAP_ADT_EXECUTABLE = { value = '{% if tools["github:zemlinzh/sap-adt-mcp"] is defined %}{{ tools["github:zemlinzh/sap-adt-mcp"].path }}/{{ os(linux="sap-adt-mcp/bin/sap-adt-mcp", macos="sap-adt-mcp.app/Contents/MacOS/sap-adt-mcp") }}{% endif %}', tools = true }
+SAP_ADT_EXECUTABLE = { value = '{% if tools["github:BrahmingWu/sap-adt-mcp"] is defined %}{{ tools["github:BrahmingWu/sap-adt-mcp"].path }}/{{ os(linux="sap-adt-mcp/bin/sap-adt-mcp", macos="sap-adt-mcp.app/Contents/MacOS/sap-adt-mcp") }}{% endif %}', tools = true }
 SAP_ADT_DANGEROUS_OPERATIONS = "true"
