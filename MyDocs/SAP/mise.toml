@@ -1,8 +1,9 @@
 [tools]
 node = "lts"
 
-[tools."github:BrahmingWu/sap-adt-mcp"]
+[tools."github:zemlinzh/sap-adt-mcp"]
 version = "latest"
+install_env = { MISE_GITHUB_TOKEN = "{{ exec(command='env -u GH_TOKEN -u GITHUB_TOKEN gh auth token --hostname github.com') }}" }
 platforms.linux-x64.bin_path = "sap-adt-mcp/bin"
 platforms.macos-arm64.bin_path = "sap-adt-mcp.app/Contents/MacOS"
 postinstall = '''
@@ -38,6 +39,10 @@ with ZipFile(archive) as outer, TemporaryDirectory(dir=destination) as staging:
 PY
 '''
 
+[settings]
+experimental = true
+minimum_release_age_excludes = ["github:zemlinzh/sap-adt-mcp"]
+
 [env]
 # OMP interprets an MCP server `timeout` as milliseconds (default 30000),
 # while Claude-Code-style plugin .mcp.json files use seconds. The SAP Fiori
@@ -46,5 +51,5 @@ PY
 # protects every MCP server in this workspace.
 OMP_MCP_TIMEOUT_MS = "120000"
 SAP_SYSTEMS_CONFIG = "$HOME/MyDocs/SAP/.sap-systems.json"
-SAP_ADT_EXECUTABLE = { value = '{% if tools["github:BrahmingWu/sap-adt-mcp"] is defined %}{{ tools["github:BrahmingWu/sap-adt-mcp"].path }}/{{ os(linux="sap-adt-mcp/bin/sap-adt-mcp", macos="sap-adt-mcp.app/Contents/MacOS/sap-adt-mcp") }}{% endif %}', tools = true }
+SAP_ADT_EXECUTABLE = { value = '{% if tools["github:zemlinzh/sap-adt-mcp"] is defined %}{{ tools["github:zemlinzh/sap-adt-mcp"].path }}/{{ os(linux="sap-adt-mcp/bin/sap-adt-mcp", macos="sap-adt-mcp.app/Contents/MacOS/sap-adt-mcp") }}{% endif %}', tools = true }
 SAP_ADT_DANGEROUS_OPERATIONS = "true"
