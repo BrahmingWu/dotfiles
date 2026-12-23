@@ -3,7 +3,7 @@ node = "lts"
 
 [tools."github:zemlinzh/sap-adt-mcp"]
 version = "latest"
-install_env = { MISE_GITHUB_TOKEN = "{{ exec(command='env -u GH_TOKEN -u GITHUB_TOKEN gh auth token --hostname github.com') }}" }
+install_env = { MISE_GITHUB_TOKEN = "{{ exec(command='env -u GH_TOKEN -u GITHUB_TOKEN -u MISE_GITHUB_TOKEN mise token github --raw') }}" }
 platforms.linux-x64.bin_path = "sap-adt-mcp/bin"
 platforms.macos-arm64.bin_path = "sap-adt-mcp.app/Contents/MacOS"
 postinstall = '''
@@ -40,7 +40,6 @@ PY
 '''
 
 [settings]
-experimental = true
 minimum_release_age_excludes = ["github:zemlinzh/sap-adt-mcp"]
 
 [env]
